@@ -32,8 +32,9 @@ cp -n config.example.json "$dir/config.json"
 open -e "$dir/config.json"
 ```
 
-4. Replace all placeholder paths with absolute local paths. Use `shasum -a 256` on each verified module and enter its lowercase digest. Optional top-level keys `VODKA_GPTK_LIB` and `VODKA_FXC` point to an existing library directory and compiler DLL. Recheck hashes after updates.
-5. By default the launcher requests Series S, 1080p output, 30 FPS and 2× frame generation. These are requested settings, not measured performance. Each edition uses its own Wine prefix, profile, cache and last-launch.log under the directory above. A fresh prefix may need additional setup. Keep local configs, logs and identity files private.
+4. Set the absolute mods folder in `profiles.P11.mods`. If you already saved paths in the app, merge the `profiles` entry from the example into your existing file. Use `shasum -a 256` on each verified module and enter its lowercase digest. Optional top-level keys `VODKA_GPTK_LIB` and `VODKA_FXC` point to an existing library directory and compiler DLL. Recheck hashes after updates.
+5. Open **Pfade** and choose your game EXE, the built VODKA macOS folder and the Wine executable. **Speichern** keeps your other config keys and pins SHA-256 hashes of the selected runner and its launch script. Only select trusted local installations. These checks detect later changes to two files and do not authenticate the distribution or its dependencies. Re-select the folder after an intentional update. No auto-download or build runs. Existing manual configurations still work.
+6. By default the launcher requests Series S, 1080p output, 30 FPS and 2× frame generation. These are requested settings, not measured performance. Each edition uses its own Wine prefix, profile, cache and last-launch.log under the directory above. A fresh prefix may need additional setup. Keep local configs, logs and identity files private.
 
 ## Joining
 
@@ -48,3 +49,5 @@ Only connect to servers you trust. Server listings are third-party data. The lau
 Run `/usr/bin/python3 -B test_launcher.py` for offline tests with synthetic data. Run `/usr/bin/python3 -B catalog.py` for a live directory check. No game starts during either check.
 
 This is an unofficial community project, independent of SixM, VODKA and the game publisher.
+
+For the path editor tests, run `xcrun swiftc -parse-as-library Paths.swift TestPaths.swift -o build/TestPaths && build/TestPaths` after building the app. The tests use temporary fixtures.

@@ -34,6 +34,7 @@ func run(_ args: [String]) throws -> Data {
   return data
 }
 struct Browser: View {
+  @State private var showPaths = false
   @State private var showSettings = false
   @AppStorage("graphics.console") var console = "series-s"
   @AppStorage("graphics.output") var output = "1920x1080"
@@ -176,6 +177,7 @@ struct Browser: View {
         }.disabled(loading || joining).keyboardShortcut("r")
       }
       HStack {
+        Button("Pfade") { showPaths = true }.disabled(joining).sheet(isPresented: $showPaths) { PathsPanel() }
         Button {
           showSettings = true
         } label: {

@@ -28,6 +28,13 @@ class LauncherTest(unittest.TestCase):
                 self.assertEqual(cwd, root)
                 self.assertIn("series-s", cmd)
                 self.assertEqual(env["LARP_NO_MODS"], "0")
+                config["runner_sha256"] = config["script_sha256"] = hashlib.sha256(b"").hexdigest()
+                self.assertIn(str(root / "game.exe"), launch.prepare(config, [])[0])
+                for name in ("tools/macos/vodka.sh", "target/x86_64-pc-windows-gnullvm/release/vodka.exe"):
+                    (root / name).write_bytes(b"changed")
+                    with self.assertRaisesRegex(SystemExit, "VODKA geändert"):
+                        launch.prepare(config, [])
+                    (root / name).write_bytes(b"")
                 (mods / next(iter(pins))).write_bytes(b"changed")
                 with self.assertRaises(SystemExit):
                     launch.prepare(config, [])

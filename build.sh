@@ -11,11 +11,11 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>community.schnallbox.sixm</string>
 <key>CFBundleExecutable</key><string>Browser</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleVersion</key><string>3</string>
 </dict></plist>
 PLIST
-MACOSX_DEPLOYMENT_TARGET=13.0 xcrun swiftc -parse-as-library Browser.swift -o "$app/Contents/MacOS/Browser"
+MACOSX_DEPLOYMENT_TARGET=13.0 xcrun swiftc -parse-as-library Browser.swift Paths.swift -o "$app/Contents/MacOS/Browser"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 echo "$app"

@@ -36,6 +36,7 @@ def win(path):
 
 
 def path_for(cfg, key):
+    require(cfg.get(key), "Unter Pfade einrichten: " + key)
     path = Path(cfg[key]).expanduser()
     require(path.is_absolute() and path.exists(), "Pfad prüfen: " + key)
     return path
@@ -72,7 +73,7 @@ def graphics():
 
 def prepare(cfg, args):
     version, extra = choose(args)
-    require(version in cfg["profiles"], "Kein lokales Profil für " + version)
+    require(version in cfg.get("profiles", {}), "Kein lokales Profil für " + version)
     profile = cfg["profiles"][version]
     mods = path_for(profile, "mods")
     verify_mods(mods, profile["sha256"])
@@ -84,6 +85,11 @@ def prepare(cfg, args):
             "VODKA, Wine oder Spieldatei fehlt.")
     require((vodka / "target/x86_64-pc-windows-gnullvm/release/vodka.exe").is_file(),
             "VODKA-Release fehlt.")
+    if "runner_sha256" in cfg or "script_sha256" in cfg:
+        for key, path in (("runner_sha256", vodka / "target/x86_64-pc-windows-gnullvm/release/vodka.exe"),
+                          ("script_sha256", starter)):
+            require(hashlib.sha256(path.read_bytes()).hexdigest() == cfg.get(key),
+                    "VODKA geändert. Quelle prüfen und unter Pfade erneut auswählen.")
     env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "TMPDIR", "LANG") if k in os.environ}
     for key in ("VODKA_GPTK_LIB", "VODKA_FXC"):
         if cfg.get(key):
