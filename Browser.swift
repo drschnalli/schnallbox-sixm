@@ -34,6 +34,7 @@ func run(_ args: [String]) throws -> Data {
   return data
 }
 struct Browser: View {
+  @State private var couch = CommandLine.arguments.contains("--tv")
   @State private var showPaths = false
   @State private var showSettings = false
   @AppStorage("graphics.console") var console = "series-s"
@@ -154,6 +155,32 @@ struct Browser: View {
     }.padding(.vertical, 8).padding(.horizontal, 12)
   }
   var body: some View {
+    Group {
+      if couch {
+        TVBrowser(title:"SixM", profile:subtitle,entries:visible,status:status,message:message,
+                  blocked:failure || loading,busy:joining,launch:{s,_ in play(s)},refresh:refresh,exit:{couch=false},stars:$stars)
+      } else { desktop }
+    }
+      .onAppear {
+        NSApp.activate(ignoringOtherApps: true)
+        refresh()
+      }
+      .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in refresh() }
+      .alert(
+        "SixM starten und Join-Befehl kopieren?",
+        isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
+        presenting: chosen
+      ) { s in
+        Button("Abbrechen", role: .cancel) {}
+        Button("VODKA starten") { play(s) }
+      } message: { s in
+        Text(
+          verbatim: s.name + "\n" + s.id + " · " + s.mode
+            + "\n\nIm Spiel über F8 den Server und Modus wählen oder über F9 den kopierten Befehl einfügen. Beim ersten Start zuerst einen Namen wählen."
+        )
+      }
+  }
+  var desktop: some View {
     VStack(spacing: 16) {
       HStack(spacing: 14) {
         Image(systemName: "steeringwheel").font(.largeTitle).foregroundStyle(.mint)
@@ -184,6 +211,7 @@ struct Browser: View {
           Label("Grafik", systemImage: "slider.horizontal.3")
         }.disabled(joining).keyboardShortcut(",", modifiers: .command)
           .sheet(isPresented: $showSettings) { LaunchSettings() }
+        Button("TV-Modus") { search=""; filter=0;couch=true }.disabled(joining)
         TextField("Server, Adresse oder Version", text: $search).textFieldStyle(.roundedBorder)
         Picker("", selection: $filter) {
           Text("Alle").tag(0)
@@ -220,24 +248,6 @@ struct Browser: View {
         Spacer()
       }
     }.padding(22).frame(minWidth: 900, minHeight: 520).preferredColorScheme(.dark)
-      .onAppear {
-        NSApp.activate(ignoringOtherApps: true)
-        refresh()
-      }
-      .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in refresh() }
-      .alert(
-        "SixM starten und Join-Befehl kopieren?",
-        isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
-        presenting: chosen
-      ) { s in
-        Button("Abbrechen", role: .cancel) {}
-        Button("VODKA starten") { play(s) }
-      } message: { s in
-        Text(
-          verbatim: s.name + "\n" + s.id + " · " + s.mode
-            + "\n\nIm Spiel über F8 den Server und Modus wählen oder über F9 den kopierten Befehl einfügen. Beim ersten Start zuerst einen Namen wählen."
-        )
-      }
   }
 }
 @main struct SchnallboxSixM: App {
@@ -302,4 +312,11 @@ struct LaunchSettings: View {
       }
     }.padding(24).frame(width: 490)
   }
+}
+
+extension Server {
+ var tvID:String { key }
+ var tvDetail:String { mode+" · "+version }
+ var tvHint:String { "SixM startet und kopiert den Join-Befehl. Wähle im Spiel mit F8 den Server und Modus oder füge den Befehl über F9 ein." }
+ var tvButton:String { "A  SixM starten" }
 }
