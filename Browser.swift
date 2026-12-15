@@ -70,7 +70,7 @@ struct Browser: View {
     }
   }
   func refresh() {
-    guard !loading && !joining else { return }
+    guard !loading && !joining && chosen == nil && !showSettings && !showPaths else { return }
     loading = true
     DispatchQueue.global().async {
       do {
@@ -191,10 +191,21 @@ struct Browser: View {
           Text("★ Favoriten").tag(2)
         }.labelsHidden().pickerStyle(.segmented).frame(width: 310)
       }
+      let results = visible
       ScrollView {
         LazyVStack(spacing: 0) {
-          if visible.isEmpty { Text(loading ? "Suche Server …" : "Keine Treffer").padding(32) }
-          ForEach(visible, id: \.key) { s in
+          if results.isEmpty {
+            VStack(spacing: 12) {
+              Text(loading ? "Suche Server …" : failure ? "Serverliste nicht erreichbar" : "Keine Treffer")
+              if !loading {
+                if failure { Button("Erneut versuchen") { refresh() } }
+                else if filter != 0 || !search.isEmpty {
+                  Button("Alle Server anzeigen") { search = ""; filter = 0 }
+                }
+              }
+            }.frame(maxWidth: .infinity).padding(32)
+          }
+          ForEach(results, id: \.key) { s in
             row(s)
             Divider()
           }
