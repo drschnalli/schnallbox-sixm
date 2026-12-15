@@ -1,0 +1,14 @@
+{
+  "vodka": "/path/to/vodka-macos",
+  "wine": "/path/to/wine",
+  "game": "/path/to/game_scarlett_master.exe",
+  "profiles": {
+    "P11": {
+      "mods": "/path/to/dedicated-mods",
+      "sha256": {
+        "sixm.dll": "replace-with-verified-sha256",
+        "sixm_host.dll": "replace-with-verified-sha256"
+      }
+    }
+  }
+}
