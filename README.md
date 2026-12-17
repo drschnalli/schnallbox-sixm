@@ -1,8 +1,8 @@
-# Schnallbox for SixM
+# Schnallbox for FasterMP
 
 [![Support Dr. Schnalli on Buy Me a Coffee](https://img.shields.io/badge/Buy%20Dr.%20Schnalli%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=151515)](https://buymeacoffee.com/drschnalli)
 
-An independent SwiftUI server browser and optional VODKA launcher for Apple silicon Macs. The German interface includes search, local favorites, availability filters and a 30-second refresh. Press ⌘R to refresh manually.
+An independent SwiftUI server browser and optional VODKA launcher for Apple silicon Macs, built for FasterMP (formerly SixM). The German interface includes search, local favorites, availability filters and a 30-second refresh. Press ⌘R to refresh manually.
 
 ## TV mode for Steam Link
 
